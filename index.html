@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smart Airport Asset Management</title>
+<style>
+body{margin:0;font-family:Segoe UI;background:#eef2f7;}
+.login, .dashboard{display:none;}
+.center{display:flex;justify-content:center;align-items:center;height:100vh;}
+.card{background:white;padding:25px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.2);}
+input,select{width:100%;padding:8px;margin:8px 0;}
+button{padding:8px 14px;background:#0b2545;color:white;border:none;border-radius:4px;cursor:pointer;}
+.sidebar{width:220px;background:#0b2545;color:white;height:100vh;position:fixed;padding:20px;}
+.main{margin-left:240px;padding:20px;}
+table{width:100%;border-collapse:collapse;background:white;}
+th,td{padding:10px;border:1px solid #ddd;}
+th{background:#dfe7f3;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);}
+.modal-content{background:white;margin:8% auto;padding:20px;width:350px;}
+</style>
+</head>
+
+<body>
+
+<div class="login center" id="loginPage">
+<div class="card">
+<h2>Login</h2>
+<select id="role">
+<option>Admin</option>
+<option>Technician</option>
+</select>
+<input placeholder="Username">
+<input type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+</div>
+
+<div class="dashboard" id="dashboard">
+<div class="sidebar">
+<h3>Airport Ops</h3>
+<button onclick="showList()">Equipment</button><br><br>
+<button onclick="simulateQR()">Scan QR (Simulated)</button>
+</div>
+
+<div class="main">
+<h2>Equipment List</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th><th>Name</th><th>Location</th><th>Install Date</th><th>Status</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="equipTable"></tbody>
+</table>
+</div>
+</div>
+
+<div class="modal" id="detailModal">
+<div class="modal-content">
+<h3>Equipment Details</h3>
+<p id="details"></p>
+<button onclick="openUpdate()">Update Maintenance</button>
+</div>
+</div>
+
+<div class="modal" id="updateModal">
+<div class="modal-content">
+<h3>Update Maintenance</h3>
+<input id="maint" placeholder="Maintenance Done">
+<input id="date" placeholder="Date">
+<input id="tech" placeholder="Technician Name">
+<button onclick="saveUpdate()">Submit</button>
+</div>
+</div>
+
+<script>
+let equipment=[
+{id:"EQ001",name:"Radar Unit",location:"Terminal A",install:"01-01-2024",status:"Active",
+serial:"SN123",service:"Checked Jan 2026",last:"Jan 2026"},
+{id:"EQ002",name:"Security Scanner",location:"Gate 2",install:"05-03-2024",status:"Maintenance",
+serial:"SN456",service:"Repair Feb 2026",last:"Feb 2026"}
+];
+
+let currentIndex=null;
+
+function login(){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("dashboard").style.display="block";
+}
+
+function loadTable(){
+let t=document.getElementById("equipTable");
+t.innerHTML="";
+equipment.forEach((e,i)=>{
+t.innerHTML+=`<tr>
+<td>${e.id}</td>
+<td>${e.name}</td>
+<td>${e.location}</td>
+<td>${e.install}</td>
+<td>${e.status}</td>
+<td><button onclick="openDetails(${i})">View</button></td>
+</tr>`;
+});
+}
+
+function showList(){loadTable();}
+
+function simulateQR(){
+openDetails(0);
+}
+
+function openDetails(i){
+currentIndex=i;
+let e=equipment[i];
+document.getElementById("details").innerHTML=
+`Serial Number: ${e.serial}<br>
+Service History: ${e.service}<br>
+Last Maintenance: ${e.last}`;
+document.getElementById("detailModal").style.display="block";
+}
+
+function openUpdate(){
+document.getElementById("updateModal").style.display="block";
+}
+
+function saveUpdate(){
+equipment[currentIndex].status="Active";
+equipment[currentIndex].last=document.getElementById("date").value;
+equipment[currentIndex].service=document.getElementById("maint").value;
+document.getElementById("updateModal").style.display="none";
+document.getElementById("detailModal").style.display="none";
+loadTable();
+alert("Maintenance Updated");
+}
+
+document.getElementById("loginPage").style.display="flex";
+loadTable();
+</script>
+
+</body>
+</html>
